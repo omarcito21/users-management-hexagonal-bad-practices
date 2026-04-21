@@ -11,6 +11,7 @@ import com.jcaa.usersmanagement.domain.valueobject.UserPassword;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.entity.UserEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.Value;
 
 // Clean Code - Regla 15 (inmutabilidad como preferencia de diseño):
 // Se cambió @Value por @Data + @AllArgsConstructor, lo que expone setters públicos
@@ -20,8 +21,7 @@ import lombok.Data;
 // Con @Value todos los campos serían final y no habría setters.
 // Con @Data + @AllArgsConstructor cualquiera puede hacer userModel.setStatus(BLOCKED)
 // desde fuera del dominio, rompiendo el encapsulamiento.
-@Data
-@AllArgsConstructor
+@Value
 public class UserModel {
 
   UserId id;
@@ -50,15 +50,15 @@ public class UserModel {
 
   // VIOLACIÓN Regla 9 (Hexagonal): método de conversión a entidad de infraestructura dentro del dominio.
   // El dominio NO debe saber nada sobre cómo se persisten sus datos.
-  public UserEntity toEntity() {
-    return new UserEntity(
-        id.value(),
-        name.value(),
-        email.value(),
-        password.value(),
-        role.name(),
-        status.name(),
-        null,
-        null);
-  }
+ // public UserEntity toEntity() {
+    //return new UserEntity(
+       // id.value(),
+       // name.value(),
+        //email.value(),
+        //password.value(),
+        //role.name(),
+        //status.name(),
+        //null,
+        //null);
+  //}
 }
