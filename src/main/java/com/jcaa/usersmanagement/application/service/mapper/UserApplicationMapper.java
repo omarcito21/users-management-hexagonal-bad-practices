@@ -90,4 +90,6 @@ public class UserApplicationMapper {
     }
     return -1;
   }
+
+
 }
