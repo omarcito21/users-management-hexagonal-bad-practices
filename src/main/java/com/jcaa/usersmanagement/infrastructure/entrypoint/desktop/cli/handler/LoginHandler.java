@@ -27,8 +27,7 @@ public final class LoginHandler implements OperationHandler {
       printer.print(user);
     } catch (final InvalidCredentialsException exception) {
       // VIOLACIÓN Regla 6: se loguea el email del usuario (PII) al registrar el fallo de login.
-      // Los datos de negocio/cliente son PII y NO deben loguearse nunca.
-      log.warning("Intento de login fallido para email: " + email);
+      // se elimina el logging para evitar exposición de datos sensibles.
       console.println("  Error: " + exception.getMessage());
     }
   }
