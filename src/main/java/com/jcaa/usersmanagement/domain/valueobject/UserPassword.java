@@ -21,12 +21,12 @@ public final class UserPassword {
    */
   public static UserPassword fromPlainText(final String plainText) {
     // VIOLACIÓN Regla 4: se usa == null en lugar de Objects.isNull() o Objects.requireNonNull()
-    if (plainText == null) {
-      throw new NullPointerException("Password cannot be null");
-    }
-    final String normalizedValue = plainText.trim();
+    final String normalizedValue =
+            Objects.requireNonNull(plainText, "Password cannot be null").trim();
+
     validateNotEmpty(normalizedValue);
     validateMinimumLength(normalizedValue);
+
     // VIOLACIÓN Regla 10: magic number 12 — debería ser una constante BCRYPT_COST = 12
     final String hash = BCrypt.withDefaults().hashToString(12, normalizedValue.toCharArray());
     return new UserPassword(hash);
@@ -40,11 +40,10 @@ public final class UserPassword {
     return new UserPassword(hash);
   }
 
-
   /** Verifica un texto plano contra el hash BCrypt almacenado. */
   public boolean verifyPlain(final String plainText) {
     final String normalizedPlain =
-        Objects.requireNonNull(plainText, "Plain password cannot be null").trim();
+            Objects.requireNonNull(plainText, "Plain password cannot be null").trim();
     final BCrypt.Result result = BCrypt.verifyer().verify(normalizedPlain.toCharArray(), value);
     return result.verified;
   }
@@ -77,5 +76,4 @@ public final class UserPassword {
       throw InvalidUserPasswordException.becauseLengthIsTooShort(8);
     }
   }
-
 }
