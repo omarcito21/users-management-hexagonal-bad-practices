@@ -13,14 +13,13 @@ import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Set;
-import java.util.logging.Logger;
 
 @RequiredArgsConstructor
 public final class DeleteUserService implements DeleteUserUseCase {
 
   // VIOLACIÓN Regla 6: se agrega un Logger manual en vez de usar @Log de Lombok,
   // y se loguea información técnica mezclada con una captura de excepción no recuperable.
-  private static final Logger logger = Logger.getLogger(DeleteUserService.class.getName());
+  // se elimina el logger para evitar logging innecesario en capa de aplicación.
 
   private final DeleteUserPort deleteUserPort;
   private final GetUserByIdPort getUserByIdPort;
@@ -29,16 +28,11 @@ public final class DeleteUserService implements DeleteUserUseCase {
   @Override
   public void execute(final DeleteUserCommand command) {
     // VIOLACIÓN Regla 6: try-catch sin posibilidad real de recuperar el flujo.
-    // Las excepciones no recuperables deben propagarse al manejador global, no capturarse aquí.
-    try {
-      validateCommand(command);
-      final UserId userId = UserApplicationMapper.fromDeleteCommandToUserId(command);
-      ensureUserExists(userId);
-      deleteUserPort.delete(userId);
-    } catch (final Exception e) {
-      logger.warning("Error al eliminar usuario: " + e.getMessage());
-      throw e;
-    }
+    //  se elimina el try-catch y se permite que la excepción fluya al manejador global.
+    validateCommand(command);
+    final UserId userId = UserApplicationMapper.fromDeleteCommandToUserId(command);
+    ensureUserExists(userId);
+    deleteUserPort.delete(userId);
   }
 
   private void validateCommand(final DeleteUserCommand command) {
@@ -50,7 +44,7 @@ public final class DeleteUserService implements DeleteUserUseCase {
 
   private void ensureUserExists(final UserId userId) {
     getUserByIdPort
-        .getById(userId)
-        .orElseThrow(() -> UserNotFoundException.becauseIdWasNotFound(userId.value()));
+            .getById(userId)
+            .orElseThrow(() -> UserNotFoundException.becauseIdWasNotFound(userId.value()));
   }
 }
