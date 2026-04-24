@@ -2,19 +2,18 @@ package com.jcaa.usersmanagement.domain.valueobject;
 
 import com.jcaa.usersmanagement.domain.exception.InvalidUserNameException;
 
+import java.util.Objects;
+
 public record UserName(String value) {
 
   // VIOLACIÓN Regla 10: se eliminó la constante MINIMUM_LENGTH — se usa magic number directamente
   public UserName {
     // VIOLACIÓN Regla 4: se usa == null en lugar de Objects.requireNonNull() o Objects.isNull().
     // Para objetos siempre debe usarse Objects.isNull/nonNull, nunca operadores == o !=.
-    if (value == null) {
-      throw new NullPointerException("UserName cannot be null");
-    }
-    final String normalizedValue = value.trim();
-    validateNotEmpty(normalizedValue);
-    validateMinimumLength(normalizedValue);
-    value = normalizedValue;
+    value = Objects.requireNonNull(value, "UserName cannot be null").trim();
+
+    validateNotEmpty(value);
+    validateMinimumLength(value);
   }
 
   private static void validateNotEmpty(final String normalizedValue) {
