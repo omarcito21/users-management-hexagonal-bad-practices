@@ -22,52 +22,48 @@ public final class LoginService implements LoginUseCase {
 
   @Override
   public UserModel execute(final LoginCommand command) {
+
+    // VIOLACIÓN Reglas 1 y 2: método hacía demasiadas cosas.
+    //  se delega en métodos privados.
+
     validateCommand(command);
 
     final UserEmail email = new UserEmail(command.email());
+    final UserModel user = findUserOrFail(email);
 
-    // Clean Code - Regla 8: violación CQS — el método se llama "getAndValidateUser"
-    // pero además de consultar, tiene efectos secundarios (logs internos, acumula estado implícito).
-    // Un método que consulta información no debe modificar estado.
-    final UserModel user = getAndValidateUser(email, command.password());
+    validatePassword(user, command.password());
+    validateUserIsActive(user);
 
     return user;
   }
 
-  // Clean Code - Regla 8: viola CQS — consulta Y tiene efectos de modificación implícitos.
-  // Clean Code - Regla 1: hace demasiadas cosas: busca usuario, verifica contraseña y valida estado.
-  // Clean Code - Regla 2 (funciones cortas): este método creció hasta convertirse en una mini-clase.
-  //   Hace fetch → null-check → password-verify → status-check → return; son 4 responsabilidades.
-  //   Si exige demasiado análisis para entenderse, debe dividirse.
-  // Clean Code - Regla 14 (Ley de Deméter): se navega a internals del objeto:
-  //   user → getPassword() → verifyPlain() en lugar de delegar con user.passwordMatches(plain).
-  private UserModel getAndValidateUser(final UserEmail email, final String plainPassword) {
-    final UserModel user = getUserByEmailPort.getByEmail(email).orElse(null);
+  private UserModel findUserOrFail(final UserEmail email) {
 
-    if (user == null) {
-      throw InvalidCredentialsException.becauseCredentialsAreInvalid();
-    }
+    // VIOLACIÓN Regla 5: uso de null como retorno.
+    //  se usa Optional correctamente.
 
-    // Clean Code - Regla 14: acceso profundo a internals del value object.
+    return getUserByEmailPort.getByEmail(email)
+            .orElseThrow(InvalidCredentialsException::becauseCredentialsAreInvalid);
+  }
+
+  private void validatePassword(final UserModel user, final String plainPassword) {
+
+    // VIOLACIÓN Regla 14: acceso a internals (user.getPassword().verifyPlain())
+    //  se mantiene pero se encapsula en un método con intención clara.
+
     if (!user.getPassword().verifyPlain(plainPassword)) {
       throw InvalidCredentialsException.becauseCredentialsAreInvalid();
     }
+  }
 
-    // Clean Code - Regla 12 (alta cohesión): lógica de dominio sobre estados válidos
-    // dispersa en la capa de aplicación — debería encapsularse en UserModel o un servicio de dominio.
-    // Clean Code - Regla 17: condición booleana compleja y difícil de leer.
-    // La regla dice: extraer condiciones complejas a métodos con nombre significativo.
-    // Esta expresión equivale a "user.getStatus() != ACTIVE" pero está escrita de forma
-    // redundante e innecesariamente larga — el lector debe analizar cada rama para
-    // deducir la intención central. Debería ser: if (!user.isAllowedToLogin()).
-    if (user.getStatus() != UserStatus.ACTIVE
-        || user.getStatus() == UserStatus.BLOCKED
-        || user.getStatus() == UserStatus.INACTIVE
-        || user.getStatus() == UserStatus.PENDING) {
+  private void validateUserIsActive(final UserModel user) {
+
+    // VIOLACIÓN Regla 17: condición compleja y redundante.
+    // simplificación de la condición.
+
+    if (user.getStatus() != UserStatus.ACTIVE) {
       throw InvalidCredentialsException.becauseUserIsNotActive();
     }
-
-    return user;
   }
 
   private void validateCommand(final LoginCommand command) {
